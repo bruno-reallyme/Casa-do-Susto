@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Casa do Susto - Universo Reallyme</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      color: #eee;
+      font-family: 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: red;
+      text-shadow: 2px 2px 5px black;
+      margin-bottom: 20px;
+      animation: flicker 2s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% {
+        text-shadow: 0 0 5px red, 0 0 10px red;
+      }
+      20%, 24%, 55% {
+        text-shadow: none;
+      }
+    }
+
+    #story-container {
+      max-width: 600px;
+      background: rgba(20, 0, 0, 0.85);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px red;
+      position: relative;
+      z-index: 2;
+    }
+
+    #story {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+    }
+
+    .controls button {
+      background: #222;
+      color: red;
+      border: 1px solid red;
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .controls button:hover {
+      background: red;
+      color: black;
+      transform: scale(1.1);
+    }
+
+    footer {
+      position: absolute;
+      bottom: 10px;
+      font-size: 0.9em;
+      color: #777;
+      z-index: 2;
+    }
+
+    .bloody-text { color: red; }
+    .ghostly-text { color: #66f; }
+    .sickly-text { color: #0f0; }
+
+    .blood-drip {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 5px;
+      height: 20px;
+      background: red;
+      animation: drip 4s infinite;
+    }
+
+    @keyframes drip {
+      0% { height: 0; opacity: 0; }
+      20% { height: 30px; opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: white;
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+      animation: lightning 8s infinite;
+    }
+
+    @keyframes lightning {
+      0%, 97%, 100% { opacity: 0; }
+      10%, 12% { opacity: 1; }
+      50% { opacity: 0; }
+      70%, 72% { opacity: 1; }
+    }
+
+    /* Modal Biblioteca - Espelho Sombrio */
+    #libraryModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(20,20,20,0.95);
+      color: #eee;
+      z-index: 10;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: left;
+      padding: 20px;
+      border: 3px solid #333;
+      box-shadow: inset 0 0 50px #000;
+      background-image: radial-gradient(circle at center, rgba(60,60,60,0.3), transparent 70%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #libraryModal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://www.transparenttextures.com/patterns/cracked-ice.png');
+      opacity: 0.2;
+      animation: cracks 6s infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes cracks {
+      from { opacity: 0.1; }
+      to { opacity: 0.3; }
+    }
+
+    .shadow-figure {
+      position: absolute;
+      width: 80px;
+      height: 150px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 50% 50% 40% 40%;
+      bottom: -200px;
+      left: 20%;
+      animation: apparition 12s infinite;
+      filter: blur(5px);
+    }
+
+    @keyframes apparition {
+      0%, 70%, 100% { bottom: -200px; opacity: 0; }
+      40% { bottom: 20%; opacity: 0.6; }
+    }
+
+    #libraryModal h2 {
+      color: red;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px black;
+    }
+
+    .quiz-question {
+      margin-bottom: 20px;
+    }
+
+    .quiz-question button {
+      display: block;
+      margin: 5px 0;
+      width: 100%;
+    }
+
+    #quiz-feedback {
+      margin-top: 15px;
+      font-style: italic;
+      color: #bbb;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flash"></div>
+  <div class="blood-drip"></div>
+
+  <h1>🏚️ Casa do Susto</h1>
+
+  <div id="story-container">
+    <p id="story">Escolha um ambiente para começar sua jornada de pavor...</p>
+    <audio id="sound" autoplay loop></audio>
+    <audio id="thunder" src="audio/trovao.mp3"></audio>
+    <audio id="scream" src="audio/grito.mp3"></audio>
+    <audio id="knock" src="audio/batida.mp3"></audio>
+
+    <div class="controls">
+      <button onclick="prevScene()">⬅ Retornar</button>
+      <button onclick="nextScene()">Avançar ➡</button>
+      <button onclick="runAway()">🏃 Correr!</button>
+      <button onclick="openLibrary()">📚 Biblioteca</button>
+    </div>
+  </div>
+
+  <footer>
+    Criado por <span class="bloody-text">Bruno Reallyme</span> – <a href="https://universoreallyme.com.br" target="_blank" style="color:red;">universoreallyme.com.br</a>
+  </footer>
+
+  <!-- Biblioteca / Quiz -->
+  <div id="libraryModal">
+    <div class="shadow-figure"></div>
+    <h2>📖 Portal do Espelho - Quiz Sombrio</h2>
+    <div id="quiz"></div>
+    <p id="quiz-feedback"></p>
+    <button onclick="closeLibrary()">❌ Fechar</button>
+  </div>
+
+  <script>
+    const scenes = [
+      { title: "Porão", text: "As lâmpadas queimadas mal revelam os contornos de correntes enferrujadas...", sound: "audio/porao.mp3", escape: "Você tropeça nos degraus..." },
+      { title: "Espelho Quebrado", text: "Seu reflexo sorri sozinho, com dentes afiados...", sound: "audio/espelho.mp3", escape: "Você fecha os olhos..." },
+      { title: "Corredor Infinito", text: "O corredor nunca termina. As portas se repetem...", sound: "audio/corredor.mp3", escape: "Você corre sem parar..." },
+      { title: "Sala de Bonecas", text: "Bonecas empoeiradas olham todas ao mesmo tempo...", sound: "audio/bonecas.mp3", escape: "Você esmaga uma boneca..." },
+      { title: "Jardim da Névoa", text: "A névoa cobre tudo. Árvores torcidas parecem se mover...", sound: "audio/jardim.mp3", escape: "Você corre em direção..." },
+      { title: "Sótão", text: "Velhos baús e móveis cobertos por lençóis...", sound: "audio/sotao.mp3", escape: "Você tenta descer correndo..." },
+      { title: "Quarto das Correntes", text: "As correntes batem sozinhas nas paredes, ecoando como lamentos.", sound: "audio/correntes.mp3", escape: "Você tenta se soltar, mas as correntes ganham vida." },
+      { title: "Poço Sem Fundo", text: "Um buraco escuro onde não há eco. Você sente ser observado do nada.", sound: "audio/poco.mp3", escape: "Você salta tentando escapar, mas o poço o engole." },
+      { title: "Cemitério Noturno", text: "As lápides choram sangue e uma brisa gélida sussurra nomes.", sound: "audio/cemiterio.mp3", escape: "Você corre entre as sepulturas, mas os mortos se erguem para segurar seus pés." },
+      { title: "Cozinha Enferrujada", text: "Panelas rangem sozinhas e facas caem como se alguém as arremessasse.", sound: "audio/cozinha.mp3", escape: "Você tenta escapar, mas as facas cravam-se no chão à sua frente." },
+      { title: "Teatro Abandonado", text: "Cortinas se movem, um palco vazio ecoa aplausos de ninguém.", sound: "audio/teatro.mp3", escape: "Você foge pelos corredores, mas as cortinas o envolvem e prendem." }
+    ];
+
+    let currentScene = 0;
+
+    function showScene(index) {
+      const story = document.getElementById("story");
+      const sound = document.getElementById("sound");
+      const scene = scenes[index];
+      story.innerHTML = `<span class='bloody-text'>${scene.title}:</span> ${scene.text}`;
+      sound.src = scene.sound;
+      sound.play().catch(e => {});
+    }
+
+    function nextScene() { currentScene = (currentScene + 1) % scenes.length; showScene(currentScene); playRandomEffect(); }
+    function prevScene() { currentScene = (currentScene - 1 + scenes.length) % scenes.length; showScene(currentScene); playRandomEffect(); }
+    function runAway() {
+      const story = document.getElementById("story");
+      story.innerHTML = `<span class='sickly-text'>Fuga:</span> ${scenes[currentScene].escape}`;
+      playEffect("scream");
+    }
+
+    function playEffect(id) { const e = document.getElementById(id); if (e) { e.currentTime = 0; e.play().catch(()=>{}); } }
+    function playRandomEffect() { const eff = ["thunder","scream","knock"]; playEffect(eff[Math.floor(Math.random()*eff.length)]); }
+
+    // Biblioteca Quiz
+    const quizData = [
+      {q: "Qual é o castelo europeu famoso por inspirar lendas de vampiros?", options:["Castelo de Bran, Romênia","Castelo de Windsor, Inglaterra","Castelo de Versalhes, França"], correct:0},
+      {q: "No Brasil, qual hospital é conhecido como extremamente assombrado em São Paulo?", options:["Hospital do Juquery","Hospital das Clínicas","Hospital de Clínicas de Porto Alegre"], correct:0},
+      {q: "Qual prisão norte-americana é famosa por suas lendas sobrenaturais?", options:["Alcatraz","Sing Sing","Rikers Island"], correct:0},
+      {q: "Qual hotel nos EUA inspirou 'O Iluminado'?", options:["Hotel Stanley","Hotel Beverly Hills","Hotel Plaza"], correct:0},
+      {q: "Em Minas Gerais, qual é a cidade colonial dita assombrada por almas de escravizados?", options:["Ouro Preto","Diamantina","Mariana"], correct:0},
+      {q: "Qual ilha japonesa é proibida pela quantidade de espíritos?", options:["Ilha Hashima","Ilha Aokigahara","Ilha Okunoshima"], correct:1},
+      {q: "Qual museu em Londres guarda a 'múmia que traz maldição'?", options:["Museu Britânico","Museu de História Natural","Tate Modern"], correct:0}
+    ];
+    let currentQ = 0;
+
+    function openLibrary(){ document.getElementById("libraryModal").style.display="flex"; showQuiz(); }
+    function closeLibrary(){ document.getElementById("libraryModal").style.display="none"; }
+
+    function showQuiz(){
+      const quiz = document.getElementById("quiz");
+      if(currentQ>=quizData.length){ quiz.innerHTML="<p class='ghostly-text'>Você terminou o portal... mas as marcas da sombra estarão para sempre em você.</p>"; return; }
+      const q = quizData[currentQ];
+      quiz.innerHTML = `<div class='quiz-question'><p>${q.q}</p></div>`;
+      q.options.forEach((opt,i)=>{
+        const btn = document.createElement("button");
+        btn.textContent=opt;
+        btn.onclick=()=>checkAnswer(i);
+        quiz.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(i){
+      const fb = document.getElementById("quiz-feedback");
+      const q = quizData[currentQ];
+      if(i===q.correct){
+        fb.innerHTML = "<span class='ghostly-text'>Você acertou... Sobrevive, mas a sombra deixa cicatrizes na sua alma.</span>";
+      } else {
+        const trap = scenes[Math.floor(Math.random()*scenes.length)].title;
+        fb.innerHTML = `<span class='bloody-text'>Você errou... e agora está aprisionado no ${trap}!</span>`;
+      }
+      currentQ++;
+      setTimeout(showQuiz,2000);
+    }
+
+    showScene(currentScene);
+  </script>
+
+</body>
+</html>
